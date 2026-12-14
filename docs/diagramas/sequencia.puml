@@ -1,0 +1,36 @@
+@startuml Sequência
+title Diagrama de Sequência - Fotografar e validar a forma
+
+actor Participante
+participant "Tela do Jogo" as UI
+participant "Câmera (CameraX)" as Camera
+participant "JogoViewModel" as VM
+participant "ReconhecedorMagicTouch\n(MediaPipe + OpenCV)" as CV
+participant "RepositorioDeProgresso" as Prog
+participant "RepositorioDeFotos" as Fotos
+participant "Narrador (voz)" as Voz
+
+Participante -> UI : toca em "Tirar foto"
+UI -> Camera : capturar()
+Camera --> UI : imagem
+UI -> VM : aoCapturarFoto(imagem)
+VM -> CV : identificarForma(imagem)
+CV -> CV : segmentar o objeto central
+CV -> CV : medir preenchimento\n(retângulo, círculo, triângulo)
+CV --> VM : forma identificada ou nenhuma
+
+alt forma igual à pedida
+  VM -> VM : estrelas = porTentativas(tentativas)
+  VM -> Prog : registrarEstrelas(jogador, fase, estrelas)
+  VM -> Fotos : guardar(jogador, fase, imagem)
+  VM --> UI : etapa ACERTOU
+  UI -> Voz : falar("Muito bem, <nome>!")
+else forma diferente e restam tentativas
+  VM --> UI : etapa ERROU
+  UI -> Voz : falar(fala de erro)
+else terceira tentativa sem acerto
+  VM -> Prog : registrarEstrelas(jogador, fase, 0)
+  VM --> UI : etapa ESGOTOU
+end
+UI --> Participante : retorno visual e sonoro
+@enduml

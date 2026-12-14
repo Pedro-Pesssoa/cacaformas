@@ -1,0 +1,25 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Modelo de segmentação (29 MB), baixado conforme instruções do README
+app/src/main/assets/modelos/*.task
+
+# Fotos de calibração do reconhecedor: contêm imagens pessoais, não são versionadas
+app/src/androidTest/assets/fotos/
+
+# Pacotes de instalação: publicados na seção Releases, fora do código
+*.apk
+*.aab

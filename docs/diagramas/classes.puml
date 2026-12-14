@@ -1,0 +1,153 @@
+@startuml Classes
+title Diagrama de Classes
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "Domínio" {
+  class Jogador {
+    + id: String
+    + nome: String
+  }
+
+  class NomeDeJogador <<object>> {
+    + TAMANHO_MAXIMO: int
+    + normalizar(texto)
+    + problema(texto, existentes)
+  }
+
+  class Mundo {
+    + id: String
+    + nome: String
+    + formas: List<TipoForma>
+    + fases: List<Fase>
+    + fase(indice: int): Fase
+    + proximaDepoisDe(indice: int): Fase
+  }
+
+  class Fase {
+    + mundoId: String
+    + indice: int
+    + forma: TipoForma
+    + MAXIMO_DE_TENTATIVAS: int
+    + id: String
+  }
+
+  class CatalogoDeMundos <<object>> {
+    + todos: List<Mundo>
+    + porId(id: String): Mundo
+  }
+
+  class Estrelas <<object>> {
+    + MAXIMO: int
+    + porTentativas(tentativas: int): int
+  }
+
+  class Ranking <<object>> {
+    + doMundo(mundo, jogadores, estrelas)
+  }
+
+  class Dicas <<object>> {
+    + nivel(erros, adiantadas): NivelDeDica
+    + texto(nivel, mundoId, forma): String
+  }
+
+  enum NivelDeDica {
+    PEDIDO
+    CARACTERISTICA
+    EXEMPLO
+  }
+
+  class PosicaoNoRanking {
+    + posicao: int
+    + jogador: Jogador
+    + estrelas: int
+  }
+
+  abstract class Partida {
+    + formaAtual: FormaGeometrica
+    + estado: EstadoPartida
+    + registrarResposta(forma): boolean
+    + proximaForma(): FormaGeometrica
+    # {abstract} atribuirPontuacao(): void
+  }
+
+  class PartidaIndividual {
+    # atribuirPontuacao(): void
+  }
+
+  class FormaGeometrica {
+    + tipo: TipoForma
+  }
+
+  enum TipoForma {
+    CIRCULO
+    QUADRADO
+    RETANGULO
+    TRIANGULO
+  }
+
+  enum EstadoPartida {
+    EM_ANDAMENTO
+    FINALIZADA
+  }
+}
+
+package "Reconhecimento" {
+  interface ReconhecedorDeForma {
+    + identificarForma(imagem)
+  }
+  class ReconhecedorMagicTouch
+  class ReconhecedorOpenCv
+  class ClassificadorPorPreenchimento <<object>> {
+    + classificar(medidas): TipoForma
+  }
+}
+
+package "Dados" {
+  class RepositorioDeJogadores {
+    + jogadores
+    + cadastrar(nome)
+    + renomear(id, nome)
+    + remover(id)
+  }
+  class RepositorioDeProgresso {
+    + estrelasDe(jogadorId)
+    + estrelasDeTodos
+    + registrarEstrelas(jogadorId, faseId, estrelas)
+    + apagarProgressoDe(jogadorId)
+  }
+  class RepositorioDeFotos {
+    + fotoDe(jogadorId, faseId)
+    + guardar(jogadorId, faseId, foto)
+    + apagarFotosDe(jogadorId)
+  }
+}
+
+class Narrador {
+  + falar(texto: String): void
+}
+
+Partida <|-- PartidaIndividual
+Partida "1" --> "1" Jogador
+Partida "1" o-- "1..*" FormaGeometrica
+Partida --> EstadoPartida
+FormaGeometrica --> TipoForma
+CatalogoDeMundos "1" o-- "3" Mundo
+Mundo "1" *-- "1..*" Fase
+Fase --> TipoForma
+Ranking ..> Mundo
+Ranking ..> PosicaoNoRanking : cria
+PosicaoNoRanking --> Jogador
+ReconhecedorDeForma <|.. ReconhecedorMagicTouch
+ReconhecedorDeForma <|.. ReconhecedorOpenCv
+ReconhecedorMagicTouch ..> ClassificadorPorPreenchimento : usa
+ReconhecedorDeForma ..> FormaGeometrica : retorna
+RepositorioDeJogadores ..> Jogador : guarda
+RepositorioDeJogadores ..> NomeDeJogador : usa
+RepositorioDeProgresso ..> Fase : estrelas por
+RepositorioDeProgresso ..> Estrelas
+RepositorioDeFotos ..> Fase : foto do acerto por
+Narrador ..> TipoForma : anuncia em voz
+Dicas ..> NivelDeDica
+Dicas ..> TipoForma
+@enduml

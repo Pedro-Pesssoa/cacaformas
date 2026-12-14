@@ -1,0 +1,43 @@
+@startuml Atividades
+title Diagrama de Atividades - Sessão guiada em um cômodo
+
+|Facilitador|
+start
+:Escolher o participante da vez;
+:Escolher o cômodo (nível);
+|Sistema|
+:Exibir a trilha do cômodo;
+
+repeat
+  |Sistema|
+  :Falar a forma pedida ("Procure um círculo");
+  repeat
+    |Participante|
+    :Procurar um objeto com a forma;
+    :Fotografar o objeto;
+    |Sistema|
+    :Segmentar o objeto e classificar a forma;
+    if (Forma reconhecida é a pedida?) then (sim)
+      :Calcular estrelas pelas tentativas (3, 2 ou 1);
+      :Guardar estrelas e foto do acerto;
+      :Falar o acerto pelo nome do participante;
+      break
+    else (não)
+      :Falar o erro e incentivar nova tentativa;
+    endif
+  repeat while (Restam tentativas (máximo de 3)?) is (sim) not (não)
+  if (Esgotou as tentativas?) then (sim)
+    :Registrar a fase com zero estrelas;
+  endif
+repeat while (Há outra forma na trilha?) is (sim) not (não)
+
+:Mostrar o resumo da trilha (fotos e estrelas);
+|Facilitador|
+if (Mostrar as estrelas do grupo?) then (sim)
+  |Sistema|
+  :Exibir o total do grupo e o ranking do cômodo;
+endif
+|Facilitador|
+:Passar a vez;
+stop
+@enduml
